@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ponto · Recreio Carioca Bar e Lounge</title>
+<meta name="theme-color" content="#0b1416">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{
+  --fundo:#0b1416; --painel:#111d20; --painel2:#16262a; --linha:#22363b;
+  --texto:#ece6da; --suave:#9fb2b3; --apagado:#6b8285;
+  --coral:#ff7a59; --coral2:#ffb199; --areia:#e8d9b8; --mar:#46d1bd; --alerta:#ffcc4d; --erro:#ff5d6c;
+  --r1:6px; --r2:14px; --r3:22px;
+  --display:'Unbounded',Georgia,serif; --corpo:'Manrope','Segoe UI',sans-serif; --mono:'JetBrains Mono',Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:var(--corpo);color:var(--texto);background:var(--fundo);font-size:15px;line-height:1.45;
+  background-image:
+    radial-gradient(1200px 500px at 85% -10%, rgba(255,122,89,.16), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(70,209,189,.10), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-attachment:fixed;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* ── topo ── */
+header.topo{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;padding:14px clamp(14px,3vw,34px);
+  background:rgba(11,20,22,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--linha)}
+.marca{display:flex;align-items:center;gap:12px;min-width:0}
+.marca .sol{width:38px;height:38px;border-radius:50%;flex:none;background:
+  linear-gradient(180deg,var(--coral) 0 50%,transparent 50%),repeating-linear-gradient(180deg,transparent 0 5px,var(--coral) 5px 8px);
+  -webkit-mask:radial-gradient(circle,#000 70%,transparent 71%);mask:radial-gradient(circle,#000 70%,transparent 71%)}
+.marca b{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.02em;line-height:1.05;display:block}
+.marca small{color:var(--suave);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase}
+nav.abas{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav.abas button{background:none;border:1px solid transparent;color:var(--suave);padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600;font-size:14px;transition:.2s}
+nav.abas button:hover{color:var(--texto);border-color:var(--linha)}
+nav.abas button.ativa{background:var(--areia);color:#1a1410}
+.selo{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px solid var(--linha);color:var(--suave);white-space:nowrap}
+.selo.nuvem{color:var(--mar);border-color:rgba(70,209,189,.4)}
+.selo.demo{color:var(--alerta);border-color:rgba(255,204,77,.4)}
+#btnSair{background:none;border:1px solid var(--linha);color:var(--suave);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px}
+
+main{padding:clamp(16px,3vw,34px);max-width:1280px;margin:0 auto}
+.modulo{display:none;animation:entra .45s cubic-bezier(.2,.7,.2,1)}
+.modulo.ativo{display:block}
+@keyframes entra{from{opacity:.0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1.titulo{font-family:var(--display);font-weight:800;font-size:clamp(26px,4.2vw,46px);line-height:1;letter-spacing:-.01em;margin:6px 0 6px}
+h1.titulo em{font-style:normal;color:var(--coral)}
+p.sub{color:var(--suave);margin:0 0 22px;max-width:640px}
+h2{font-family:var(--display);font-weight:700;font-size:16px;margin:0 0 14px;letter-spacing:.01em}
+.cartao{background:linear-gradient(180deg,var(--painel2),var(--painel));border:1px solid var(--linha);border-radius:var(--r2);padding:18px}
+.grade{display:grid;gap:16px}
+.btn{border:0;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;transition:transform .15s, filter .15s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.97)}
+.btn.prim{background:var(--coral);color:#1b0d08}
+.btn.sec{background:transparent;border:1px solid var(--linha);color:var(--texto)}
+.btn.peq{padding:6px 12px;font-size:13px}
+.btn.perigo{background:transparent;border:1px solid rgba(255,93,108,.5);color:var(--erro)}
+label.campo{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--suave);font-weight:600;letter-spacing:.02em}
+.campo input,.campo select,.campo textarea{background:#0c1719;border:1px solid var(--linha);border-radius:10px;padding:10px 12px;color:var(--texto);font-size:15px;min-width:0}
+.campo input:focus,.campo select:focus,.campo textarea:focus{outline:2px solid var(--coral);outline-offset:1px}
+.linha-form{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.linha-form>.campo{flex:1 1 150px}
+.aviso-demo{display:flex;gap:12px;align-items:flex-start;border:1px dashed rgba(255,204,77,.45);color:#f3e2b0;background:rgba(255,204,77,.06);border-radius:var(--r2);padding:12px 14px;margin-bottom:18px;font-size:14px}
+.tag-ex{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#1a1410;background:var(--alerta);padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:2px}
+
+/* ── terminal ── */
+.terminal{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:22px;align-items:start}
+.relogio{position:relative;overflow:hidden;border-radius:var(--r3);padding:26px 24px 28px;border:1px solid var(--linha);
+  background:radial-gradient(400px 220px at 80% 0%,rgba(255,122,89,.28),transparent 70%),linear-gradient(160deg,#13272b,#0d1a1c)}
+.relogio .hora{font-family:var(--mono);font-weight:600;font-size:clamp(48px,7vw,74px);letter-spacing:-.03em;line-height:1}
+.relogio .hora span{color:var(--coral)}
+.relogio .data{color:var(--areia);margin-top:8px;font-weight:600}
+.relogio .onda{position:absolute;left:-10%;right:-10%;bottom:-30px;height:80px;opacity:.35;
+  background:radial-gradient(60px 26px at 50% 0,transparent 98%,var(--mar) 100%) 0 0/120px 40px repeat-x}
+.relogio .dica{color:var(--suave);font-size:13.5px;margin-top:18px;max-width:280px}
+.equipe-term{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.pessoa{all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;padding:14px;border-radius:var(--r2);border:1px solid var(--linha);background:var(--painel);transition:.2s}
+.pessoa:hover,.pessoa:focus-visible{border-color:var(--coral);transform:translateY(-2px);box-shadow:0 10px 30px -14px rgba(255,122,89,.6)}
+.avatar{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:15px;flex:none;color:#10181a}
+.pessoa .nome{font-weight:700;line-height:1.15}
+.pessoa .funcao{color:var(--suave);font-size:12.5px}
+.pessoa .estado{font-size:12px;font-weight:700;margin-top:3px}
+.dentro{color:var(--mar)} .fora{color:var(--apagado)}
+.pontinho{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px;background:currentColor}
+.dentro .pontinho{animation:pulsa 1.6s infinite}
+@keyframes pulsa{50%{opacity:.25}}
+
+/* modal */
+.veu{position:fixed;inset:0;z-index:50;background:rgba(4,9,10,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}
+.veu.aberto{display:flex}
+.modal{width:min(420px,100%);background:var(--painel2);border:1px solid var(--linha);border-radius:var(--r3);padding:22px;animation:entra .3s}
+.modal.largo{width:min(560px,100%)}
+.modal h3{font-family:var(--display);margin:0 0 4px;font-size:19px}
+.modal .acao{color:var(--suave);margin:0 0 16px}
+.pin-vis{display:flex;gap:10px;justify-content:center;margin:8px 0 16px}
+.pin-vis i{width:16px;height:16px;border-radius:50%;border:2px solid var(--linha)}
+.pin-vis i.cheio{background:var(--coral);border-color:var(--coral)}
+.teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.teclado button{all:unset;cursor:pointer;text-align:center;padding:16px 0;border-radius:14px;background:#0d191b;border:1px solid var(--linha);font-family:var(--mono);font-size:22px;font-weight:600;transition:.12s}
+.teclado button:active{background:var(--coral);color:#1b0d08}
+.teclado button.ok{background:var(--coral);color:#1b0d08;font-family:var(--corpo);font-size:15px;font-weight:800}
+.msg-erro{color:var(--erro);min-height:20px;font-size:13.5px;text-align:center;margin-top:10px;font-weight:600}
+.fechar{float:right;background:none;border:0;color:var(--suave);font-size:22px;cursor:pointer;line-height:1}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kpi{padding:16px 18px;border-radius:var(--r2);border:1px solid var(--linha);background:var(--painel)}
+.kpi small{color:var(--suave);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.kpi .v{font-family:var(--mono);font-size:30px;font-weight:600;margin-top:6px;line-height:1}
+.kpi .d{color:var(--suave);font-size:12.5px;margin-top:6px}
+.kpi.coral{background:linear-gradient(160deg,rgba(255,122,89,.22),var(--painel) 70%);border-color:rgba(255,122,89,.35)}
+.dois{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+
+.insight{position:relative;border-radius:var(--r2);padding:18px 18px 18px 22px;border:1px solid rgba(232,217,184,.3);
+  background:linear-gradient(135deg,rgba(232,217,184,.12),rgba(232,217,184,.02));margin-bottom:18px}
+.insight::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:4px;background:var(--areia)}
+.insight .rot{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--areia)}
+.insight p{margin:6px 0 12px;font-size:15.5px}
+
+.lista{display:flex;flex-direction:column}
+.item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--linha)}
+.item:last-child{border-bottom:0}
+.item .cresce{flex:1;min-width:0}
+.vazio{color:var(--apagado);padding:18px 0;text-align:center}
+.linha-tempo{display:flex;flex-direction:column;gap:2px}
+.mk{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:13px;padding:3px 8px;border-radius:8px;background:#0c1719;border:1px solid var(--linha);margin:2px 4px 2px 0;cursor:default}
+.mk.e{border-color:rgba(70,209,189,.4)} .mk.s{border-color:rgba(255,122,89,.4)}
+.mk.man{border-style:dashed}
+.mk button{all:unset;cursor:pointer;color:var(--apagado);font-size:14px;line-height:1}
+.mk button:hover{color:var(--erro)}
+
+/* tabelas */
+.tabela-wrap{overflow-x:auto;border-radius:var(--r2);border:1px solid var(--linha)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);font-weight:700;padding:11px 12px;background:#0d191b;position:sticky;top:0;white-space:nowrap}
+td{padding:10px 12px;border-top:1px solid var(--linha);vertical-align:top}
+td.n,th.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+tr.folga td{color:var(--apagado)}
+tr.total td{background:#0d191b;font-weight:700;border-top:2px solid var(--linha)}
+.pos{color:var(--mar)} .neg{color:var(--erro)} .ext{color:var(--coral)}
+.alerta-tag{display:inline-block;font-size:11px;font-weight:700;color:#1a1410;background:var(--alerta);border-radius:6px;padding:1px 6px;margin:1px 4px 1px 0}
+.alerta-tag.grave{background:var(--erro);color:#fff}
+.barra{height:8px;border-radius:8px;background:#0c1719;position:relative;overflow:hidden;min-width:90px}
+.barra i{position:absolute;top:0;bottom:0;border-radius:8px}
+.ferramentas{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px}
+
+/* login */
+.login{max-width:420px;margin:6vh auto}
+.toast-area{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(520px,92vw)}
+.toast{pointer-events:auto;background:var(--areia);color:#1a1410;padding:12px 18px;border-radius:14px;font-weight:700;box-shadow:0 18px 40px -16px #000;animation:entra .3s;text-align:center}
+.toast.erro{background:var(--erro);color:#fff}
+.legal{color:var(--apagado);font-size:12.5px;margin-top:22px;max-width:820px}
+
+@media (max-width:900px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .dois,.terminal{grid-template-columns:1fr}
+  header.topo{flex-wrap:wrap;gap:10px}
+  nav.abas{margin-left:0;order:3;width:100%;overflow-x:auto;flex-wrap:nowrap}
+  nav.abas button{white-space:nowrap}
+}
+@media (max-width:520px){
+  .kpi .v{font-size:24px}
+  .marca small{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{header.topo,nav,.ferramentas,.btn,.insight{display:none!important}body{background:#fff;color:#000}td,th{color:#000;background:#fff}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="marca"><div class="sol" aria-hidden="true"></div><div><b>Recreio Carioca</b><small>Bar e Lounge · Ponto</small></div></div>
+  <span id="selo" class="selo">…</span>
+  <nav class="abas" id="abas">
+    <button data-mod="terminal" class="ativa">Bater ponto</button>
+    <button data-mod="hoje">Hoje</button>
+    <button data-mod="espelho">Espelho de ponto</button>
+    <button data-mod="banco">Banco de horas</button>
+    <button data-mod="equipe">Equipe</button>
+  </nav>
+  <button id="btnSair" hidden>Sair</button>
+</header>
+
+<main>
+  <div id="avisoDemo" class="aviso-demo" hidden>
+    <span>⚠</span><div><b>Modo demonstração:</b> os dados ficam só neste aparelho até o banco na nuvem ser ligado. Os funcionários marcados como <span class="tag-ex">exemplo</span> usam o PIN <b class="num">1234</b> e podem ser removidos na aba Equipe.</div>
+  </div>
+
+  <!-- TERMINAL -->
+  <section class="modulo ativo" id="mod-terminal">
+    <div class="terminal">
+      <div class="relogio">
+        <div class="hora num" id="hora">--:--</div>
+        <div class="data" id="data">—</div>
+        <p class="dica">Toque no seu nome, digite o seu PIN e pronto: o sistema sabe se é entrada ou saída.</p>
+        <div class="onda" aria-hidden="true"></div>
+      </div>
+      <div>
+        <h1 class="titulo">Quem está <em>chegando?</em></h1>
+        <p class="sub" id="resumoTerminal">Carregando a equipe…</p>
+        <div class="equipe-term" id="equipeTerminal"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOGIN -->
+  <section class="modulo" id="mod-login">
+    <div class="login cartao">
+      <h2>Acesso do gerente</h2>
+      <p class="sub" style="margin-bottom:16px">Painel, espelho, banco de horas e equipe ficam protegidos. O primeiro acesso criado vira o gerente do sistema.</p>
+      <form id="formLogin" class="grade">
+        <label class="campo">E-mail<input type="email" id="loginEmail" required autocomplete="username"></label>
+        <label class="campo">Senha<input type="password" id="loginSenha" required minlength="6" autocomplete="current-password"></label>
+        <div class="linha-form"><button class="btn prim" type="submit">Entrar</button><button class="btn sec" type="button" id="btnCriarAcesso">Criar acesso do gerente</button></div>
+        <div class="msg-erro" id="loginErro" style="text-align:left"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- HOJE -->
+  <section class="modulo" id="mod-hoje">
+    <h1 class="titulo">Turno de <em id="hojeData">hoje</em></h1>
+    <p class="sub">Quem está na casa agora, as horas do dia e o termômetro do banco de horas do mês.</p>
+    <div class="kpis" id="kpis"></div>
+    <div class="insight" id="insight"></div>
+    <div class="dois">
+      <div class="cartao"><h2>No turno agora</h2><div class="lista" id="noTurno"></div></div>
+      <div class="cartao"><h2>Marcações de hoje</h2><div class="lista" id="marcHoje"></div></div>
+    </div>
+  </section>
+
+  <!-- ESPELHO -->
+  <section class="modulo" id="mod-espelho">
+    <h1 class="titulo">Espelho de <em>ponto</em></h1>
+    <p class="sub">Dia a dia de cada funcionário: horas trabalhadas, extras que vão pro banco, débitos e adicional noturno.</p>
+    <div class="ferramentas">
+      <label class="campo" style="min-width:220px">Funcionário<select id="espFunc"></select></label>
+      <label class="campo">Mês<input type="month" id="espMes"></label>
+      <button class="btn prim" id="btnNovaMarc">+ Adicionar marcação</button>
+      <button class="btn sec" id="btnCsv">Exportar planilha (CSV)</button>
+      <button class="btn sec" id="btnImprimir">Imprimir</button>
+    </div>
+    <div class="kpis" id="espKpis"></div>
+    <div class="tabela-wrap"><table id="espTabela"></table></div>
+    <p class="legal">Regras aplicadas: tolerância de 10 min por dia (CLT art. 58 §1º); extra = o que passa da jornada do dia e vai para o banco; débito = o que falta; noturno = trabalho entre 22h e 5h (adicional de 20%, hora noturna de 52min30s — art. 73). Alertas: jornada acima de 10h (art. 59), intervalo menor que 1h em turno acima de 6h (art. 71) e descanso menor que 11h entre turnos (art. 66). Marcações com borda tracejada foram lançadas à mão pelo gerente.</p>
+  </section>
+
+  <!-- BANCO -->
+  <section class="modulo" id="mod-banco">
+    <h1 class="titulo">Banco de <em>horas</em></h1>
+    <p class="sub">As horas extras de cada um entram aqui separadas. Folga compensada ou pagamento em folha baixam o saldo.</p>
+    <div class="ferramentas">
+      <label class="campo">Mês de referência<input type="month" id="bancoMes"></label>
+      <button class="btn prim" id="btnNovoAjuste">+ Lançar folga / pagamento</button>
+    </div>
+    <div class="tabela-wrap" style="margin-bottom:18px"><table id="bancoTabela"></table></div>
+    <div class="cartao"><h2>Lançamentos no banco</h2><div class="lista" id="ajustesLista"></div></div>
+    <p class="legal">Banco de horas por acordo individual escrito deve ser compensado em até 6 meses (CLT art. 59 §5º); o que não for compensado no prazo é pago como hora extra com adicional de no mínimo 50%.</p>
+  </section>
+
+  <!-- EQUIPE -->
+  <section class="modulo" id="mod-equipe">
+    <h1 class="titulo">A <em>equipe</em></h1>
+    <p class="sub">Cadastre cada funcionário com a jornada diária e um PIN de 4 a 6 números para bater o ponto.</p>
+    <form class="cartao" id="formFunc" style="margin-bottom:18px">
+      <h2 id="formFuncTitulo">Novo funcionário</h2>
+      <input type="hidden" id="funcId">
+      <div class="linha-form">
+        <label class="campo" style="flex:2 1 220px">Nome completo<input id="funcNome" required maxlength="80" placeholder="Ex.: Ana Beatriz Lopes"></label>
+        <label class="campo">Função<input id="funcFuncao" maxlength="40" placeholder="Ex.: Garçonete"></label>
+        <label class="campo" style="flex:0 1 150px">Jornada por dia<input id="funcJornada" type="time" value="07:20" required></label>
+        <label class="campo" style="flex:0 1 140px">PIN<input id="funcPin" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" placeholder="4 a 6 números"></label>
+        <button class="btn prim" type="submit" id="btnSalvarFunc">Adicionar funcionário</button>
+        <button class="btn sec" type="button" id="btnCancelarFunc" hidden>Cancelar</button>
+      </div>
+      <p class="legal" style="margin-top:10px">Jornada: 7h20 por dia = escala 6x1 com 44h semanais; 8h = 5x2 com sábado livre. Na edição, deixe o PIN em branco para manter o atual.</p>
+    </form>
+    <div class="tabela-wrap"><table id="equipeTabela"></table></div>
+    <div style="margin-top:14px"><button class="btn perigo peq" id="btnRemoverExemplos">Remover funcionários de exemplo</button></div>
+  </section>
+</main>
+
+<!-- modal PIN -->
+<div class="veu" id="veuPin"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="pinNome">
+  <button class="fechar" data-fecha aria-label="Fechar">×</button>
+  <h3 id="pinNome">—</h3><p class="acao" id="pinAcao">—</p>
+  <div class="pin-vis" id="pinVis"></div>
+  <div class="teclado" id="teclado"></div>
+  <div class="msg-erro" id="pinErro"></div>
+</div></div>
+
+<!-- modal marcação manual -->
+<div class="veu" id="veuMarc"><form class="modal" id="formMarc">
+  <button class="fechar" type="button" data-fecha aria-label="Fechar">×</button>
+  <h3>Marcação manual</h3><p class="acao">Para esquecimento ou correção. Fica registrada com a justificativa.</p>
+  <div class="grade">
+    <label class="campo">Funcionário<select id="marcFunc" required></select></label>
+    <div class="linha-form">
+      <label class="campo">Data<input type="date" id="marcData" required></label>
+      <label class="campo">Hora<input type="time" id="marcHora" required></label>
+      <label class="campo">Tipo<select id="marcTipo"><option value="entrada">Entrada</option><option value="saida">Saída</option></select></label>
+    </div>
+    <label class="campo">Justificativa<input id="marcJust" required maxlength="140" placeholder="Ex.: esqueceu de bater a saída"></label>
+    <button class="btn prim" type="submit">Salvar marcação</button>
+  </div>
+</form></div>
+
+<!-- modal ajuste banco -->
+<div class="veu" id="veuAjuste"><form class="modal" id="formAjuste">
+  <button class="fechar" type="button" data-fecha aria-label="Fechar">×</button>
+  <h3>Lançamento no banco de horas</h3><p class="acao">Folga compensada e pagamento em folha tiram horas do saldo; crédito manual soma.</p>
+  <div class="grade">
+    <label class="campo">Funcionário<select id="ajFunc" required></select></label>
+    <div class="linha-form">
+      <label class="campo">Tipo<select id="ajTipo"><option value="folga">Folga compensada (−)</option><option value="pago">Pago em folha (−)</option><option value="credito">Crédito manual (+)</option></select></label>
+      <label class="campo">Data<input type="date" id="ajData" required></label>
+      <label class="campo">Horas<input type="time" id="ajHoras" required value="07:20"></label>
+    </div>
+    <label class="campo">Observação<input id="ajObs" maxlength="140" placeholder="Ex.: folga na terça 15/12"></label>
+    <button class="btn prim" type="submit">Lançar no banco</button>
+  </div>
+</form></div>
+
+<div class="toast-area" id="toasts" aria-live="polite"></div>
+
+<script type="module">
+// ═════════════════════ utilidades de tempo (Brasília, UTC−3, sem horário de verão desde 2019) ═════════════════════
+const FUSO = -3 * 3600e3;
+const loc = (d) => new Date(new Date(d).getTime() + FUSO);           // use getUTC* depois
+const diaLocal = (d) => loc(d).toISOString().slice(0, 10);              // AAAA-MM-DD em Brasília
+const horaLocal = (d) => loc(d).toISOString().slice(11, 16);
+const deLocal = (data, hora) => new Date(`${data}T${hora}:00-03:00`);
+const hojeStr = () => diaLocal(new Date());
+const mesAtual = () => hojeStr().slice(0, 7);
+const fmtMin = (m, sinal = false) => {
+  if (m == null || isNaN(m)) return '0h00';
+  const neg = m < 0, a = Math.round(Math.abs(m));
+  const s = `${Math.floor(a / 60)}h${String(a % 60).padStart(2, '0')}`;
+  return neg ? `−${s}` : (sinal && a > 0 ? `+${s}` : s);
+};
+const hhmmParaMin = (v) => { const [h, m] = String(v || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+const minParaHhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const dataBR = (s) => { const [a, m, d] = s.split('-'); return `${d}/${m}`; };
+const diaSemana = (s) => DIAS[new Date(s + 'T12:00:00Z').getUTCDay()];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id' + Date.now() + Math.random().toString(16).slice(2));
+const $ = (s) => document.querySelector(s);
+const CORES = ['#ff7a59', '#46d1bd', '#e8d9b8', '#ffcc4d', '#9bb8ff', '#f59bd0', '#b5e86b'];
+const corDe = (id) => CORES[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % CORES.length];
+const iniciais = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+
+function toast(msg, erro = false) {
+  const t = document.createElement('div'); t.className = 'toast' + (erro ? ' erro' : ''); t.textContent = msg;
+  $('#toasts').appendChild(t); setTimeout(() => t.remove(), erro ? 5200 : 3600);
+}
+
+async function sha256(txt) {
+  if (crypto.subtle) {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
+    return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+  }
+  let h = 0; for (const c of txt) h = (h * 31 + c.charCodeAt(0)) | 0; return 'x' + h;
+}
+
+// ═════════════════════ cálculo de jornada, extras e banco ═════════════════════
+const NOITE_INI = 22 * 60, NOITE_FIM = 5 * 60, TOLERANCIA = 10, GAP_TURNO = 4 * 60;
+
+function minutosNoturnos(ini, fim) {
+  const a = (ini.getTime() + FUSO) / 60000, b = (fim.getTime() + FUSO) / 60000; // minutos locais desde a época
+  let total = 0;
+  for (let k = Math.floor(a / 1440) - 1; k <= Math.floor(b / 1440); k++) {
+    const jIni = k * 1440 + NOITE_INI, jFim = (k + 1) * 1440 + NOITE_FIM; // 22h do dia k até 5h do dia seguinte
+    total += Math.max(0, Math.min(b, jFim) - Math.max(a, jIni));
+  }
+  return Math.round(total);
+}
+
+/** Monta os turnos de UM funcionário a partir das marcações (vira a meia-noite sem problema: o turno pertence ao dia da entrada). */
+function montarTurnos(marcs) {
+  const ord = [...marcs].sort((a, b) => new Date(a.momento) - new Date(b.momento));
+  const segs = [], problemas = [];
+  let aberta = null;
+  for (const m of ord) {
+    if (m.tipo === 'entrada') {
+      if (aberta) problemas.push({ dia: diaLocal(aberta.momento), txt: 'entrada sem saída', marc: aberta });
+      aberta = m;
+    } else {
+      if (!aberta) { problemas.push({ dia: diaLocal(m.momento), txt: 'saída sem entrada', marc: m }); continue; }
+      segs.push({ ini: new Date(aberta.momento), fim: new Date(m.momento), marcs: [aberta, m] });
+      aberta = null;
+    }
+  }
+  let emTurno = null;
+  if (aberta) {
+    const horas = (Date.now() - new Date(aberta.momento)) / 3600e3;
+    if (horas < 16) emTurno = aberta; else problemas.push({ dia: diaLocal(aberta.momento), txt: 'entrada sem saída', marc: aberta });
+  }
+  const turnos = [];
+  for (const s of segs) {
+    const ult = turnos[turnos.length - 1];
+    if (ult && (s.ini - ult.fim) / 60000 <= GAP_TURNO) {
+      ult.intervalos.push((s.ini - ult.fim) / 60000); ult.fim = s.fim; ult.segs.push(s);
+    } else turnos.push({ dia: diaLocal(s.ini), ini: s.ini, fim: s.fim, segs: [s], intervalos: [] });
+  }
+  for (const t of turnos) {
+    t.trab = t.segs.reduce((a, s) => a + (s.fim - s.ini) / 60000, 0);
+    t.noturno = t.segs.reduce((a, s) => a + minutosNoturnos(s.ini, s.fim), 0);
+    t.intervalo = t.intervalos.reduce((a, b) => a + b, 0);
+  }
+  return { turnos, problemas, emTurno };
+}
+
+/** Espelho de um funcionário num intervalo de dias [ini, fim] (strings AAAA-MM-DD). */
+function espelho(func, marcsFunc, ajustesFunc, ini, fim) {
+  const { turnos, problemas, emTurno } = montarTurnos(marcsFunc);
+  const porDia = new Map();
+  for (const t of turnos) { if (!porDia.has(t.dia)) porDia.set(t.dia, []); porDia.get(t.dia).push(t); }
+  const dias = []; let anterior = null;
+  for (const t of turnos) { t.descansoAntes = anterior ? (t.ini - anterior.fim) / 60000 : null; anterior = t; }
+  const tot = { trab: 0, extra: 0, debito: 0, noturno: 0, saldo: 0, alertas: 0 };
+  for (let d = ini; d <= fim; d = proxDia(d)) {
+    const ts = porDia.get(d) || [];
+    const marcsDia = marcsFunc.filter((m) => ts.some((t) => t.segs.some((s) => s.marcs.includes(m))) || (diaLocal(m.momento) === d && !ts.length && problemas.some((p) => p.marc === m)) || (emTurno === m && diaLocal(m.momento) === d));
+    const trab = ts.reduce((a, t) => a + t.trab, 0);
+    const noturno = ts.reduce((a, t) => a + t.noturno, 0);
+    let saldo = 0, extra = 0, debito = 0;
+    if (ts.length) {
+      saldo = Math.round(trab - func.jornada_min);
+      if (Math.abs(saldo) <= TOLERANCIA) saldo = 0;
+      extra = Math.max(saldo, 0); debito = Math.max(-saldo, 0);
+    }
+    const alertas = [];
+    for (const t of ts) {
+      if (t.trab > 600) alertas.push({ txt: 'passou de 10h', grave: true });
+      if (t.trab > 360 && t.intervalo < 60) alertas.push({ txt: t.intervalo ? `intervalo ${Math.round(t.intervalo)}min` : 'sem intervalo' });
+      if (t.descansoAntes != null && t.descansoAntes < 660) alertas.push({ txt: `descanso ${fmtMin(t.descansoAntes)}` });
+    }
+    for (const p of problemas) if (p.dia === d) alertas.push({ txt: p.txt, grave: true });
+    if (emTurno && diaLocal(emTurno.momento) === d) alertas.push({ txt: 'em turno agora', info: true });
+    tot.trab += trab; tot.extra += extra; tot.debito += debito; tot.noturno += noturno; tot.saldo += saldo; tot.alertas += alertas.filter((a) => !a.info).length;
+    dias.push({ dia: d, turnos: ts, marcs: marcsDia.sort((a, b) => new Date(a.momento) - new Date(b.momento)), trab, noturno, extra, debito, saldo, alertas });
+  }
+  const ajustes = ajustesFunc.filter((a) => a.data >= ini && a.data <= fim);
+  tot.ajustes = ajustes.reduce((a, b) => a + b.minutos, 0);
+  return { dias, tot, emTurno };
+}
+function proxDia(s) { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); }
+function fimDoMes(mes) { const [a, m] = mes.split('-').map(Number); return new Date(Date.UTC(a, m, 0)).toISOString().slice(0, 10); }
+
+/** Saldo acumulado do banco de horas (tudo até hoje). */
+function saldoBanco(func, marcsFunc, ajustesFunc) {
+  const { turnos } = montarTurnos(marcsFunc);
+  const porDia = new Map();
+  for (const t of turnos) porDia.set(t.dia, (porDia.get(t.dia) || 0) + t.trab);
+  let extra = 0, debito = 0;
+  for (const trab of porDia.values()) {
+    let s = Math.round(trab - func.jornada_min); if (Math.abs(s) <= TOLERANCIA) s = 0;
+    if (s > 0) extra += s; else debito -= s;
+  }
+  const aj = ajustesFunc.reduce((a, b) => a + b.minutos, 0);
+  return { extra, debito, ajustes: aj, saldo: extra - debito + aj };
+}
+
+// ═════════════════════ dados de exemplo (marcados como exemplo) ═════════════════════
+const EXEMPLOS = [
+  { nome: 'Rafael Monteiro', funcao: 'Bartender', jornada_min: 440, turno: ['17:00', '01:30'], intervalo: ['21:00', '21:45'], folga: 1, extraNoite: 50 },
+  { nome: 'Juliana Prates', funcao: 'Garçonete', jornada_min: 440, turno: ['16:30', '00:50'], intervalo: ['20:00', '21:00'], folga: 2, extraNoite: 20 },
+  { nome: 'Thiago Albuquerque', funcao: 'Cozinheiro', jornada_min: 440, turno: ['10:30', '19:00'], intervalo: ['15:00', '16:00'], folga: 3, extraNoite: 8 },
+  { nome: 'Camila Teixeira', funcao: 'Hostess', jornada_min: 345, turno: ['18:00', '00:00'], intervalo: ['21:00', '21:15'], folga: 1, extraNoite: 0 },
+  { nome: 'Márcio Nogueira', funcao: 'Gerente de salão', jornada_min: 440, turno: ['15:00', '00:30'], intervalo: ['19:00', '20:00'], folga: 2, extraNoite: 35 },
+];
+function gerarMarcacoesExemplo(funcs) {
+  const out = []; let semente = 7;
+  const rnd = () => ((semente = (semente * 9301 + 49297) % 233280) / 233280);
+  const hoje = hojeStr();
+  for (let k = 24; k >= 0; k--) {
+    const d = new Date(hoje + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - k); const dia = d.toISOString().slice(0, 10);
+    const dow = d.getUTCDay();
+    funcs.forEach((f, i) => {
+      const ex = EXEMPLOS[i]; if (!ex || dow === ex.folga) return;
+      const varia = () => Math.round((rnd() - 0.45) * 14);
+      const ini = deLocal(dia, ex.turno[0]); ini.setMinutes(ini.getMinutes() + varia());
+      let fim = deLocal(dia, ex.turno[1]); if (fim <= deLocal(dia, ex.turno[0])) fim = new Date(fim.getTime() + 86400e3);
+      const sextaSab = dow === 5 || dow === 6;
+      fim = new Date(fim.getTime() + (varia() + (sextaSab ? ex.extraNoite + Math.round(rnd() * 40) : Math.round(rnd() * 12))) * 60000);
+      if (ini > new Date()) return;
+      out.push({ funcionario_id: f.id, momento: ini.toISOString(), tipo: 'entrada', origem: 'terminal' });
+      if (ex.intervalo) {
+        const a = deLocal(dia, ex.intervalo[0]), b = deLocal(dia, ex.intervalo[1]);
+        if (a < new Date()) { a.setMinutes(a.getMinutes() + varia()); out.push({ funcionario_id: f.id, momento: a.toISOString(), tipo: 'saida', origem: 'terminal' }); }
+        else return;
+        if (b < new Date()) { b.setMinutes(b.getMinutes() + varia()); out.push({ funcionario_id: f.id, momento: b.toISOString(), tipo: 'entrada', origem: 'terminal' }); }
+        else return;
+      }
+      if (fim < new Date()) out.push({ funcionario_id: f.id, momento: fim.toISOString(), tipo: 'saida', origem: 'terminal' });
+    });
+  }
+  return out;
+}
+
+// ═════════════════════ camada de dados: nuvem (Supabase) ou demonstração (este aparelho) ═════════════════════
+function criarBancoLocal() {
+  const CHAVE = 'ponto-recreio-carioca-v1';
+  let st = JSON.parse(localStorage.getItem(CHAVE) || 'null');
+  const salvar = () => localStorage.setItem(CHAVE, JSON.stringify(st));
+  const api = {
+    modo: 'demo',
+    async iniciar() {
+      if (!st) {
+        st = { funcionarios: [], marcacoes: [], ajustes: [] };
+        const h = await sha256('1234');
+        for (const e of EXEMPLOS) st.funcionarios.push({ id: uid(), nome: e.nome, funcao: e.funcao, jornada_min: e.jornada_min, pin_hash: h, ativo: true, exemplo: true });
+        st.marcacoes = gerarMarcacoesExemplo(st.funcionarios).map((m) => ({ id: uid(), ...m }));
+        const raf = st.funcionarios[0];
+        st.ajustes.push({ id: uid(), funcionario_id: raf.id, data: proxDiaN(hojeStr(), -9), minutos: -440, motivo: 'Folga compensada' });
+        salvar();
+      }
+    },
+    async gestorLogado() { return true; },
+    async equipeTerminal() {
+      return st.funcionarios.filter((f) => f.ativo).sort((a, b) => a.nome.localeCompare(b.nome)).map((f) => {
+        const ms = st.marcacoes.filter((m) => m.funcionario_id === f.id).sort((a, b) => new Date(b.momento) - new Date(a.momento));
+        return { id: f.id, nome: f.nome, funcao: f.funcao, dentro: ms[0]?.tipo === 'entrada', ultima: ms[0]?.momento || null };
+      });
+    },
+    async baterPonto(id, pin) {
+      const f = st.funcionarios.find((x) => x.id === id && x.ativo); if (!f) throw new Error('Funcionário não encontrado');
+      if (f.pin_hash !== await sha256(pin)) throw new Error('PIN incorreto');
+      const ms = st.marcacoes.filter((m) => m.funcionario_id === id).sort((a, b) => new Date(b.momento) - new Date(a.momento));
+      if (ms[0] && Date.now() - new Date(ms[0].momento) < 60000) throw new Error('Ponto já registrado há menos de 1 minuto');
+      const tipo = ms[0]?.tipo === 'entrada' ? 'saida' : 'entrada';
+      const momento = new Date().toISOString();
+      st.marcacoes.push({ id: uid(), funcionario_id: id, momento, tipo, origem: 'terminal' }); salvar();
+      return { tipo, momento, nome: f.nome };
+    },
+    async funcionarios() { return st.funcionarios.map(({ pin_hash, ...f }) => f); },
+    async criarFuncionario({ nome, funcao, jornada_min, pin }) {
+      st.funcionarios.push({ id: uid(), nome: nome.trim(), funcao: (funcao || '').trim(), jornada_min, pin_hash: await sha256(pin), ativo: true, exemplo: false }); salvar();
+    },
+    async editarFuncionario(id, campos, pin) {
+      const f = st.funcionarios.find((x) => x.id === id); Object.assign(f, campos);
+      if (pin) f.pin_hash = await sha256(pin); salvar();
+    },
+    async removerExemplos() {
+      const ids = new Set(st.funcionarios.filter((f) => f.exemplo).map((f) => f.id));
+      st.funcionarios = st.funcionarios.filter((f) => !ids.has(f.id));
+      st.marcacoes = st.marcacoes.filter((m) => !ids.has(m.funcionario_id));
+      st.ajustes = st.ajustes.filter((m) => !ids.has(m.funcionario_id)); salvar(); return ids.size;
+    },
+    async marcacoes() { return st.marcacoes; },
+    async novaMarcacao(m) { st.marcacoes.push({ id: uid(), origem: 'manual', ...m }); salvar(); },
+    async excluirMarcacao(id) { st.marcacoes = st.marcacoes.filter((m) => m.id !== id); salvar(); },
+    async ajustes() { return st.ajustes; },
+    async novoAjuste(a) { st.ajustes.push({ id: uid(), ...a }); salvar(); },
+    async excluirAjuste(id) { st.ajustes = st.ajustes.filter((a) => a.id !== id); salvar(); },
+    async sair() {},
+  };
+  return api;
+}
+function proxDiaN(s, n) { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+
+async function criarBancoNuvem(url, chave) {
+  const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+  const sb = createClient(url, chave, { auth: { persistSession: true } });
+  const ok = ({ data, error }) => { if (error) throw new Error(traduzErro(error.message)); return data; };
+  const todos = async (tabela, ordem) => {
+    const out = []; const passo = 1000;
+    for (let de = 0; ; de += passo) {
+      const lote = ok(await sb.from(tabela).select('*').order(ordem).range(de, de + passo - 1));
+      out.push(...lote); if (lote.length < passo) break;
+    }
+    return out;
+  };
+  return {
+    modo: 'nuvem', sb,
+    async iniciar() {},
+    async gestorLogado() {
+      const { data } = await sb.auth.getSession(); if (!data.session) return false;
+      return ok(await sb.rpc('reivindicar_gestor'));
+    },
+    async entrar(email, senha) { ok(await sb.auth.signInWithPassword({ email, password: senha })); },
+    async criarAcesso(email, senha) {
+      const r = ok(await sb.auth.signUp({ email, password: senha }));
+      if (!r.session) throw new Error('Acesso criado. Confirme pelo link que chegou no e-mail e depois entre.');
+    },
+    async equipeTerminal() { return ok(await sb.rpc('equipe_terminal')); },
+    async baterPonto(id, pin) { const r = ok(await sb.rpc('bater_ponto', { p_funcionario: id, p_pin: pin })); return r[0]; },
+    async funcionarios() { return ok(await sb.from('funcionarios').select('id,nome,funcao,jornada_min,ativo,exemplo').order('nome')); },
+    async criarFuncionario({ nome, funcao, jornada_min, pin, exemplo = false }) {
+      return ok(await sb.rpc('criar_funcionario', { p_nome: nome, p_funcao: funcao || '', p_jornada: jornada_min, p_pin: pin, p_exemplo: exemplo }));
+    },
+    async editarFuncionario(id, campos, pin) {
+      ok(await sb.from('funcionarios').update(campos).eq('id', id));
+      if (pin) ok(await sb.rpc('definir_pin', { p_funcionario: id, p_pin: pin }));
+    },
+    async removerExemplos() {
+      const r = ok(await sb.from('funcionarios').delete().eq('exemplo', true).select('id')); return r.length;
+    },
+    async marcacoes() { return todos('marcacoes', 'momento'); },
+    async novaMarcacao(m) { ok(await sb.from('marcacoes').insert({ origem: 'manual', ...m })); },
+    async inserirMarcacoes(lista) { for (let i = 0; i < lista.length; i += 500) ok(await sb.from('marcacoes').insert(lista.slice(i, i + 500))); },
+    async excluirMarcacao(id) { ok(await sb.from('marcacoes').delete().eq('id', id)); },
+    async ajustes() { return todos('ajustes_banco', 'data'); },
+    async novoAjuste(a) { ok(await sb.from('ajustes_banco').insert(a)); },
+    async excluirAjuste(id) { ok(await sb.from('ajustes_banco').delete().eq('id', id)); },
+    async sair() { await sb.auth.signOut(); },
+  };
+}
+function traduzErro(m) {
+  if (/Invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos';
+  if (/User already registered/i.test(m)) return 'Este e-mail já tem acesso. Use "Entrar".';
+  if (/Password should be/i.test(m)) return 'A senha precisa ter pelo menos 6 caracteres';
+  if (/Failed to fetch|NetworkError/i.test(m)) return 'Sem conexão com a internet';
+  return m;
+}
+
+// ═════════════════════ estado e telas ═════════════════════
+const cfg = window.PONTO_CONFIG || {};
+let db, gestor = false;
+const S = { funcs: [], marcs: [], ajustes: [] };
+const PROTEGIDOS = ['hoje', 'espelho', 'banco', 'equipe'];
+let moduloAtual = 'terminal';
+
+async function carregarTudo() {
+  [S.funcs, S.marcs, S.ajustes] = await Promise.all([db.funcionarios(), db.marcacoes(), db.ajustes()]);
+}
+const marcsDe = (id) => S.marcs.filter((m) => m.funcionario_id === id);
+const ajustesDe = (id) => S.ajustes.filter((a) => a.funcionario_id === id);
+const funcPorId = (id) => S.funcs.find((f) => f.id === id);
+
+async function showModule(nome) {
+  if (PROTEGIDOS.includes(nome) && !gestor) {
+    gestor = await db.gestorLogado().catch(() => false);
+    if (!gestor) { mostrar('login'); marcarAba(nome); window.__destinoLogin = nome; return; }
+  }
+  if (PROTEGIDOS.includes(nome)) await carregarTudo();
+  mostrar(nome); marcarAba(nome);
+  ({ terminal: renderTerminal, hoje: renderHoje, espelho: renderEspelho, banco: renderBanco, equipe: renderEquipe })[nome]?.();
+}
+window.showModule = showModule;
+function mostrar(nome) {
+  moduloAtual = nome;
+  document.querySelectorAll('.modulo').forEach((s) => s.classList.toggle('ativo', s.id === 'mod-' + nome));
+  $('#btnSair').hidden = !(db.modo === 'nuvem' && gestor);
+}
+function marcarAba(nome) { document.querySelectorAll('#abas button').forEach((b) => b.classList.toggle('ativa', b.dataset.mod === nome)); }
+
+// ── terminal ──
+function tic() {
+  const agora = new Date(); const l = loc(agora);
+  $('#hora').innerHTML = `${String(l.getUTCHours()).padStart(2, '0')}<span>:</span>${String(l.getUTCMinutes()).padStart(2, '0')}`;
+  const dt = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo' }).format(agora);
+  $('#data').textContent = dt.charAt(0).toUpperCase() + dt.slice(1);
+}
+async function renderTerminal() {
+  const box = $('#equipeTerminal');
+  try {
+    const eq = await db.equipeTerminal();
+    const dentro = eq.filter((p) => p.dentro).length;
+    $('#resumoTerminal').textContent = eq.length ? `${dentro} de ${eq.length} na casa agora.` : 'Nenhum funcionário cadastrado ainda. O gerente cadastra na aba Equipe.';
+    box.innerHTML = eq.map((p) => `
+      <button class="pessoa" data-id="${p.id}" data-nome="${esc(p.nome)}" data-dentro="${p.dentro}">
+        <span class="avatar" style="background:${corDe(p.id)}">${esc(iniciais(p.nome))}</span>
+        <span><span class="nome">${esc(p.nome)}</span><br><span class="funcao">${esc(p.funcao)}</span><br>
+        <span class="estado ${p.dentro ? 'dentro' : 'fora'}"><span class="pontinho"></span>${p.dentro ? 'no turno desde ' + horaLocal(p.ultima) : 'fora do turno'}</span></span>
+      </button>`).join('');
+  } catch (e) { box.innerHTML = `<p class="vazio">Não deu pra carregar a equipe: ${esc(e.message)}</p>`; }
+}
+let pinAlvo = null, pinDig = '';
+function abrirPin(btn) {
+  pinAlvo = btn.dataset.id; pinDig = '';
+  $('#pinNome').textContent = btn.dataset.nome;
+  $('#pinAcao').textContent = btn.dataset.dentro === 'true' ? 'Digite o PIN para registrar a SAÍDA.' : 'Digite o PIN para registrar a ENTRADA.';
+  $('#pinErro').textContent = ''; desenharPin(); $('#veuPin').classList.add('aberto');
+}
+function desenharPin() { $('#pinVis').innerHTML = Array.from({ length: Math.max(4, pinDig.length) }, (_, i) => `<i class="${i < pinDig.length ? 'cheio' : ''}"></i>`).join(''); }
+function montarTeclado() {
+  $('#teclado').innerHTML = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'OK'].map((k) => `<button type="button" data-k="${k}" class="${k === 'OK' ? 'ok' : ''}" aria-label="${k === '⌫' ? 'Apagar' : k === 'OK' ? 'Confirmar' : k}">${k}</button>`).join('');
+}
+async function teclar(k) {
+  if (k === '⌫') pinDig = pinDig.slice(0, -1);
+  else if (k === 'OK') return confirmarPin();
+  else if (pinDig.length < 6) pinDig += k;
+  $('#pinErro').textContent = ''; desenharPin();
+}
+let batendo = false;
+async function confirmarPin() {
+  if (batendo) return;
+  if (pinDig.length < 4) { $('#pinErro').textContent = 'O PIN tem pelo menos 4 números'; return; }
+  batendo = true;
+  try {
+    const r = await db.baterPonto(pinAlvo, pinDig);
+    fecharModais();
+    const primeiro = r.nome.split(' ')[0];
+    toast(r.tipo === 'entrada' ? `Entrada às ${horaLocal(r.momento)} — bom turno, ${primeiro}!` : `Saída às ${horaLocal(r.momento)} — até a próxima, ${primeiro}.`);
+    renderTerminal();
+  } catch (e) { $('#pinErro').textContent = e.message; pinDig = ''; desenharPin(); }
+  finally { batendo = false; }
+}
+
+// ── hoje ──
+function renderHoje() {
+  const hoje = hojeStr(), mes = mesAtual(), iniMes = mes + '-01';
+  $('#hojeData').textContent = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo' }).format(new Date());
+  const ativos = S.funcs.filter((f) => f.ativo);
+  let horasHoje = 0, extrasMes = 0, saldoTotal = 0, alertasMes = 0; const noTurno = [], ranking = [];
+  for (const f of ativos) {
+    const ms = marcsDe(f.id);
+    const e = espelho(f, ms, ajustesDe(f.id), iniMes, hoje);
+    const d = e.dias.find((x) => x.dia === hoje); horasHoje += d ? d.trab : 0;
+    if (e.emTurno) { noTurno.push({ f, desde: e.emTurno.momento }); horasHoje += (Date.now() - new Date(e.emTurno.momento)) / 60000 * (diaLocal(e.emTurno.momento) === hoje ? 1 : 0); }
+    extrasMes += e.tot.extra; alertasMes += e.tot.alertas;
+    const b = saldoBanco(f, ms, ajustesDe(f.id)); saldoTotal += b.saldo;
+    ranking.push({ f, saldo: b.saldo, alertas: e.tot.alertas, extraMes: e.tot.extra });
+  }
+  $('#kpis').innerHTML = `
+    <div class="kpi coral"><small>No turno agora</small><div class="v">${noTurno.length}<span style="font-size:16px;color:var(--suave)">/${ativos.length}</span></div><div class="d">funcionários na casa</div></div>
+    <div class="kpi"><small>Horas hoje</small><div class="v">${fmtMin(horasHoje)}</div><div class="d">somando quem está no turno</div></div>
+    <div class="kpi"><small>Extras no mês</small><div class="v ext">${fmtMin(extrasMes)}</div><div class="d">foram para o banco de horas</div></div>
+    <div class="kpi"><small>Saldo do banco</small><div class="v ${saldoTotal < 0 ? 'neg' : 'pos'}">${fmtMin(saldoTotal, true)}</div><div class="d">a equipe inteira, acumulado</div></div>`;
+  ranking.sort((a, b) => b.saldo - a.saldo);
+  const top = ranking[0];
+  if (top && top.saldo > 0) {
+    const dias = Math.floor(top.saldo / top.f.jornada_min);
+    $('#insight').innerHTML = `<div class="rot">Leitura do JARVIS</div>
+      <p><b>${esc(top.f.nome)}</b> carrega <b class="num ext">${fmtMin(top.saldo, true)}</b> no banco${dias >= 1 ? ` — dá ${dias} folga${dias > 1 ? 's' : ''} inteira${dias > 1 ? 's' : ''}` : ''}. ${alertasMes ? `A equipe tem <b>${alertasMes} alerta${alertasMes > 1 ? 's' : ''} da CLT</b> neste mês (jornada acima de 10h, intervalo curto ou descanso menor que 11h). ` : ''}Compensar num dia fraco, como terça ou quarta, sai mais barato do que pagar com 50% de adicional.</p>
+      <button class="btn prim peq" id="btnInsightFolga" data-id="${top.f.id}">Lançar folga compensatória para ${esc(top.f.nome.split(' ')[0])}</button>`;
+  } else $('#insight').innerHTML = `<div class="rot">Leitura do JARVIS</div><p>Banco de horas equilibrado: ninguém está acumulando horas extras neste momento.</p>`;
+  $('#noTurno').innerHTML = noTurno.length ? noTurno.sort((a, b) => new Date(a.desde) - new Date(b.desde)).map(({ f, desde }) => `
+    <div class="item"><span class="avatar" style="background:${corDe(f.id)};width:36px;height:36px;font-size:13px">${esc(iniciais(f.nome))}</span>
+    <div class="cresce"><b>${esc(f.nome)}</b><br><span style="color:var(--suave);font-size:13px">${esc(f.funcao)} · desde ${horaLocal(desde)}</span></div>
+    <span class="num dentro">${fmtMin((Date.now() - new Date(desde)) / 60000)}</span></div>`).join('') : '<p class="vazio">Ninguém no turno agora.</p>';
+  const mh = S.marcs.filter((m) => diaLocal(m.momento) === hoje).sort((a, b) => new Date(b.momento) - new Date(a.momento));
+  $('#marcHoje').innerHTML = mh.length ? mh.map((m) => `<div class="item"><span class="num" style="width:52px">${horaLocal(m.momento)}</span><div class="cresce">${esc(funcPorId(m.funcionario_id)?.nome || '—')}</div><span class="${m.tipo === 'entrada' ? 'dentro' : 'ext'}" style="font-weight:700;font-size:13px">${m.tipo === 'entrada' ? 'Entrada' : 'Saída'}${m.origem === 'manual' ? ' (manual)' : ''}</span></div>`).join('') : '<p class="vazio">Nenhuma marcação hoje ainda.</p>';
+}
+
+// ── espelho ──
+function preencherSelects() {
+  const ops = S.funcs.map((f) => `<option value="${f.id}">${esc(f.nome)}${f.ativo ? '' : ' (inativo)'}</option>`).join('');
+  for (const s of ['#espFunc', '#marcFunc', '#ajFunc']) { const el = $(s); const v = el.value; el.innerHTML = ops; if (v && S.funcs.some((f) => f.id === v)) el.value = v; }
+}
+let ultimoEspelho = null;
+function renderEspelho() {
+  preencherSelects();
+  if (!$('#espMes').value) $('#espMes').value = mesAtual();
+  const f = funcPorId($('#espFunc').value);
+  if (!f) { $('#espTabela').innerHTML = '<tr><td class="vazio">Cadastre um funcionário na aba Equipe.</td></tr>'; $('#espKpis').innerHTML = ''; return; }
+  const mes = $('#espMes').value; const ini = mes + '-01'; let fim = fimDoMes(mes); if (fim > hojeStr()) fim = hojeStr();
+  if (ini > fim) { $('#espTabela').innerHTML = '<tr><td class="vazio">Esse mês ainda não começou.</td></tr>'; $('#espKpis').innerHTML = ''; return; }
+  const e = espelho(f, marcsDe(f.id), ajustesDe(f.id), ini, fim); ultimoEspelho = { f, e, mes };
+  const b = saldoBanco(f, marcsDe(f.id), ajustesDe(f.id));
+  $('#espKpis').innerHTML = `
+    <div class="kpi"><small>Trabalhado no mês</small><div class="v">${fmtMin(e.tot.trab)}</div><div class="d">jornada de ${fmtMin(f.jornada_min)} por dia</div></div>
+    <div class="kpi coral"><small>Horas extras</small><div class="v ext">${fmtMin(e.tot.extra)}</div><div class="d">separadas no banco de horas</div></div>
+    <div class="kpi"><small>Adicional noturno</small><div class="v">${fmtMin(e.tot.noturno)}</div><div class="d">entre 22h e 5h · ${fmtMin(Math.round(e.tot.noturno * 60 / 52.5))} reduzidas</div></div>
+    <div class="kpi"><small>Saldo do banco hoje</small><div class="v ${b.saldo < 0 ? 'neg' : 'pos'}">${fmtMin(b.saldo, true)}</div><div class="d">${e.tot.alertas} alerta${e.tot.alertas === 1 ? '' : 's'} no mês</div></div>`;
+  const linhas = e.dias.slice().reverse().map((d) => {
+    const vazio = !d.turnos.length && !d.marcs.length;
+    const marcs = d.marcs.map((m) => `<span class="mk ${m.tipo === 'entrada' ? 'e' : 's'} ${m.origem === 'manual' ? 'man' : ''}" title="${m.tipo === 'entrada' ? 'Entrada' : 'Saída'}${m.justificativa ? ' — ' + esc(m.justificativa) : ''}">${m.tipo === 'entrada' ? '▸' : '◂'} ${horaLocal(m.momento)}${diaLocal(m.momento) !== d.dia ? '<sup>+1</sup>' : ''}<button type="button" data-del-marc="${m.id}" aria-label="Excluir marcação">×</button></span>`).join('');
+    const al = d.alertas.map((a) => `<span class="alerta-tag ${a.grave ? 'grave' : ''}" ${a.info ? 'style="background:var(--mar)"' : ''}>${esc(a.txt)}</span>`).join('');
+    return `<tr class="${vazio ? 'folga' : ''}"><td><b>${dataBR(d.dia)}</b> <span style="color:var(--suave)">${diaSemana(d.dia)}</span></td>
+      <td>${marcs || (vazio ? 'folga' : '')}</td><td class="n">${d.turnos.length ? fmtMin(d.trab) : '—'}</td><td class="n">${d.noturno ? fmtMin(d.noturno) : '—'}</td>
+      <td class="n ext">${d.extra ? fmtMin(d.extra) : '—'}</td><td class="n neg">${d.debito ? fmtMin(-d.debito) : '—'}</td>
+      <td class="n ${d.saldo > 0 ? 'pos' : d.saldo < 0 ? 'neg' : ''}">${d.turnos.length ? fmtMin(d.saldo, true) : '—'}</td><td>${al}</td></tr>`;
+  }).join('');
+  $('#espTabela').innerHTML = `<thead><tr><th>Dia</th><th>Marcações</th><th class="n">Trabalhado</th><th class="n">Noturno</th><th class="n">Extra (banco)</th><th class="n">Débito</th><th class="n">Saldo do dia</th><th>Alertas</th></tr></thead>
+    <tbody>${linhas}<tr class="total"><td colspan="2">Total do mês${e.tot.ajustes ? ` · lançamentos no banco ${fmtMin(e.tot.ajustes, true)}` : ''}</td><td class="n">${fmtMin(e.tot.trab)}</td><td class="n">${fmtMin(e.tot.noturno)}</td><td class="n ext">${fmtMin(e.tot.extra)}</td><td class="n neg">${fmtMin(-e.tot.debito)}</td><td class="n">${fmtMin(e.tot.saldo, true)}</td><td></td></tr></tbody>`;
+}
+function exportarCsv() {
+  if (!ultimoEspelho) return;
+  const { f, e, mes } = ultimoEspelho; const h = (m) => (m / 60).toFixed(2).replace('.', ',');
+  const linhas = [['Funcionário', 'Data', 'Dia', 'Marcações', 'Trabalhado (h)', 'Noturno (h)', 'Extra (h)', 'Débito (h)', 'Saldo (h)', 'Alertas']];
+  for (const d of e.dias) linhas.push([f.nome, dataBR(d.dia), diaSemana(d.dia), d.marcs.map((m) => (m.tipo === 'entrada' ? 'E ' : 'S ') + horaLocal(m.momento)).join(' | '), h(d.trab), h(d.noturno), h(d.extra), h(d.debito), h(d.saldo), d.alertas.map((a) => a.txt).join('; ')]);
+  linhas.push(['TOTAL', '', '', '', h(e.tot.trab), h(e.tot.noturno), h(e.tot.extra), h(e.tot.debito), h(e.tot.saldo), '']);
+  const csv = '﻿' + linhas.map((l) => l.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `espelho-${f.nome.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-')}-${mes}.csv`; a.click();
+}
+
+// ── banco ──
+function renderBanco() {
+  preencherSelects();
+  if (!$('#bancoMes').value) $('#bancoMes').value = mesAtual();
+  const mes = $('#bancoMes').value; const ini = mes + '-01'; let fim = fimDoMes(mes); if (fim > hojeStr()) fim = hojeStr();
+  const linhas = S.funcs.map((f) => {
+    const e = ini <= fim ? espelho(f, marcsDe(f.id), ajustesDe(f.id), ini, fim).tot : { extra: 0, debito: 0, ajustes: 0 };
+    return { f, e, b: saldoBanco(f, marcsDe(f.id), ajustesDe(f.id)) };
+  }).sort((a, b) => b.b.saldo - a.b.saldo);
+  const maior = Math.max(60, ...linhas.map((l) => Math.abs(l.b.saldo)));
+  $('#bancoTabela').innerHTML = `<thead><tr><th>Funcionário</th><th class="n">Extras no mês</th><th class="n">Débitos no mês</th><th class="n">Lançamentos no mês</th><th class="n">Saldo acumulado</th><th style="width:22%">Situação</th></tr></thead><tbody>` +
+    (linhas.length ? linhas.map(({ f, e, b }) => {
+      const w = Math.round(Math.abs(b.saldo) / maior * 50);
+      const barra = b.saldo >= 0 ? `<i style="left:50%;width:${w}%;background:var(--coral)"></i>` : `<i style="right:50%;width:${w}%;background:var(--erro)"></i>`;
+      const sit = b.saldo >= f.jornada_min ? 'dá folga inteira' : b.saldo > 0 ? 'crédito' : b.saldo < 0 ? 'deve horas' : 'zerado';
+      return `<tr><td><b>${esc(f.nome)}</b>${f.exemplo ? '<span class="tag-ex">exemplo</span>' : ''}<br><span style="color:var(--suave);font-size:13px">${esc(f.funcao)}</span></td>
+      <td class="n ext">${fmtMin(e.extra)}</td><td class="n neg">${e.debito ? fmtMin(-e.debito) : '0h00'}</td><td class="n">${fmtMin(e.ajustes, true)}</td>
+      <td class="n ${b.saldo < 0 ? 'neg' : 'pos'}" style="font-size:16px;font-weight:700">${fmtMin(b.saldo, true)}</td>
+      <td><div class="barra"><i style="left:50%;width:1px;background:var(--linha)"></i>${barra}</div><span style="font-size:12px;color:var(--suave)">${sit}</span></td></tr>`;
+    }).join('') : '<tr><td colspan="6" class="vazio">Sem funcionários cadastrados.</td></tr>') + '</tbody>';
+  const aj = [...S.ajustes].sort((a, b) => b.data.localeCompare(a.data));
+  $('#ajustesLista').innerHTML = aj.length ? aj.map((a) => `<div class="item"><span class="num" style="width:60px">${dataBR(a.data)}</span><div class="cresce"><b>${esc(funcPorId(a.funcionario_id)?.nome || '—')}</b><br><span style="color:var(--suave);font-size:13px">${esc(a.motivo)}</span></div><span class="num ${a.minutos < 0 ? 'neg' : 'pos'}">${fmtMin(a.minutos, true)}</span><button class="btn perigo peq" data-del-aj="${a.id}">Excluir</button></div>`).join('') : '<p class="vazio">Nenhum lançamento ainda.</p>';
+}
+
+// ── equipe ──
+function renderEquipe() {
+  $('#equipeTabela').innerHTML = `<thead><tr><th>Nome</th><th>Função</th><th class="n">Jornada/dia</th><th class="n">Saldo do banco</th><th>Situação</th><th></th></tr></thead><tbody>` +
+    (S.funcs.length ? S.funcs.slice().sort((a, b) => a.nome.localeCompare(b.nome)).map((f) => {
+      const b = saldoBanco(f, marcsDe(f.id), ajustesDe(f.id));
+      return `<tr><td><b>${esc(f.nome)}</b>${f.exemplo ? '<span class="tag-ex">exemplo</span>' : ''}</td><td>${esc(f.funcao)}</td><td class="n">${fmtMin(f.jornada_min)}</td>
+      <td class="n ${b.saldo < 0 ? 'neg' : 'pos'}">${fmtMin(b.saldo, true)}</td><td>${f.ativo ? '<span class="dentro">ativo</span>' : '<span class="fora">inativo</span>'}</td>
+      <td style="white-space:nowrap"><button class="btn sec peq" data-edit="${f.id}">Editar</button> <button class="btn sec peq" data-ativo="${f.id}">${f.ativo ? 'Desativar' : 'Reativar'}</button></td></tr>`;
+    }).join('') : '<tr><td colspan="6" class="vazio">Nenhum funcionário ainda: cadastre o primeiro acima.</td></tr>') + '</tbody>';
+  $('#btnRemoverExemplos').hidden = !S.funcs.some((f) => f.exemplo);
+}
+function limparFormFunc() {
+  $('#formFunc').reset(); $('#funcId').value = ''; $('#funcJornada').value = '07:20';
+  $('#formFuncTitulo').textContent = 'Novo funcionário'; $('#btnSalvarFunc').textContent = 'Adicionar funcionário'; $('#btnCancelarFunc').hidden = true;
+  $('#funcPin').placeholder = '4 a 6 números';
+}
+
+// ═════════════════════ modais e eventos ═════════════════════
+function fecharModais() { document.querySelectorAll('.veu').forEach((v) => v.classList.remove('aberto')); }
+function abrirMarcacao() {
+  preencherSelects(); $('#marcFunc').value = $('#espFunc').value || S.funcs[0]?.id || '';
+  $('#marcData').value = hojeStr(); $('#marcHora').value = horaLocal(new Date()); $('#marcJust').value = '';
+  $('#veuMarc').classList.add('aberto'); $('#marcJust').focus();
+}
+function abrirAjuste(id) {
+  preencherSelects(); if (id) $('#ajFunc').value = id;
+  const f = funcPorId($('#ajFunc').value); $('#ajHoras').value = minParaHhmm(f?.jornada_min || 440);
+  $('#ajData').value = hojeStr(); $('#ajTipo').value = 'folga'; $('#ajObs').value = '';
+  $('#veuAjuste').classList.add('aberto');
+}
+
+function ligarEventos() {
+  $('#abas').addEventListener('click', (e) => { const b = e.target.closest('button[data-mod]'); if (b) showModule(b.dataset.mod); });
+  $('#equipeTerminal').addEventListener('click', (e) => { const b = e.target.closest('.pessoa'); if (b) abrirPin(b); });
+  montarTeclado();
+  $('#teclado').addEventListener('click', (e) => { const b = e.target.closest('button[data-k]'); if (b) teclar(b.dataset.k); });
+  document.addEventListener('keydown', (e) => {
+    if (!$('#veuPin').classList.contains('aberto')) { if (e.key === 'Escape') fecharModais(); return; }
+    if (/^[0-9]$/.test(e.key)) teclar(e.key); else if (e.key === 'Backspace') teclar('⌫'); else if (e.key === 'Enter') teclar('OK'); else if (e.key === 'Escape') fecharModais();
+  });
+  document.querySelectorAll('[data-fecha]').forEach((b) => b.addEventListener('click', fecharModais));
+  document.querySelectorAll('.veu').forEach((v) => v.addEventListener('click', (e) => { if (e.target === v) fecharModais(); }));
+
+  $('#espFunc').addEventListener('change', renderEspelho); $('#espMes').addEventListener('change', renderEspelho);
+  $('#bancoMes').addEventListener('change', renderBanco);
+  $('#btnNovaMarc').addEventListener('click', abrirMarcacao);
+  $('#btnCsv').addEventListener('click', exportarCsv);
+  $('#btnImprimir').addEventListener('click', () => window.print());
+  $('#btnNovoAjuste').addEventListener('click', () => abrirAjuste());
+  $('#ajFunc').addEventListener('change', () => { const f = funcPorId($('#ajFunc').value); if (f) $('#ajHoras').value = minParaHhmm(f.jornada_min); });
+  $('#insight').addEventListener('click', (e) => { const b = e.target.closest('#btnInsightFolga'); if (b) abrirAjuste(b.dataset.id); });
+
+  $('#espTabela').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-del-marc]'); if (!b) return;
+    if (!confirm('Excluir esta marcação? As horas do dia serão recalculadas.')) return;
+    try { await db.excluirMarcacao(b.dataset.delMarc); await carregarTudo(); renderEspelho(); toast('Marcação excluída'); } catch (er) { toast(er.message, true); }
+  });
+  $('#ajustesLista').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-del-aj]'); if (!b) return;
+    if (!confirm('Excluir este lançamento do banco de horas?')) return;
+    try { await db.excluirAjuste(b.dataset.delAj); await carregarTudo(); renderBanco(); toast('Lançamento excluído'); } catch (er) { toast(er.message, true); }
+  });
+
+  $('#formMarc').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const m = { funcionario_id: $('#marcFunc').value, momento: deLocal($('#marcData').value, $('#marcHora').value).toISOString(), tipo: $('#marcTipo').value, justificativa: $('#marcJust').value.trim() };
+    if (!m.funcionario_id) return toast('Escolha o funcionário', true);
+    if (new Date(m.momento) > new Date(Date.now() + 5 * 60000)) return toast('Não dá pra lançar marcação no futuro', true);
+    try {
+      await db.novaMarcacao(m); await carregarTudo(); fecharModais();
+      $('#espFunc').value = m.funcionario_id; $('#espMes').value = m.momento && diaLocal(m.momento).slice(0, 7);
+      if (moduloAtual === 'espelho') renderEspelho(); else if (moduloAtual === 'hoje') renderHoje();
+      toast(`Marcação de ${m.tipo === 'entrada' ? 'entrada' : 'saída'} lançada`);
+    } catch (er) { toast(er.message, true); }
+  });
+  $('#formAjuste').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const min = hhmmParaMin($('#ajHoras').value); if (!min) return toast('Informe as horas', true);
+    const tipo = $('#ajTipo').value;
+    const rot = { folga: 'Folga compensada', pago: 'Horas pagas em folha', credito: 'Crédito manual' }[tipo];
+    const obs = $('#ajObs').value.trim();
+    try {
+      await db.novoAjuste({ funcionario_id: $('#ajFunc').value, data: $('#ajData').value, minutos: tipo === 'credito' ? min : -min, motivo: obs ? `${rot} — ${obs}` : rot });
+      await carregarTudo(); fecharModais();
+      if (moduloAtual === 'banco') renderBanco(); else if (moduloAtual === 'hoje') renderHoje(); else if (moduloAtual === 'espelho') renderEspelho();
+      toast(`${rot}: ${fmtMin(min)} lançadas`);
+    } catch (er) { toast(er.message, true); }
+  });
+
+  $('#formFunc').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = $('#funcId').value, nome = $('#funcNome').value.trim(), funcao = $('#funcFuncao').value.trim();
+    const jornada_min = hhmmParaMin($('#funcJornada').value), pin = $('#funcPin').value.trim();
+    if (nome.length < 2) return toast('Informe o nome', true);
+    if (jornada_min < 60 || jornada_min > 720) return toast('Jornada entre 1h e 12h por dia', true);
+    if ((!id || pin) && !/^[0-9]{4,6}$/.test(pin)) return toast('O PIN precisa ter de 4 a 6 números', true);
+    try {
+      if (id) await db.editarFuncionario(id, { nome, funcao, jornada_min }, pin || null);
+      else await db.criarFuncionario({ nome, funcao, jornada_min, pin });
+      await carregarTudo(); limparFormFunc(); renderEquipe(); toast(id ? 'Cadastro atualizado' : `${nome.split(' ')[0]} entrou na equipe`);
+    } catch (er) { toast(er.message, true); }
+  });
+  $('#btnCancelarFunc').addEventListener('click', limparFormFunc);
+  $('#equipeTabela').addEventListener('click', async (e) => {
+    const ed = e.target.closest('[data-edit]'), at = e.target.closest('[data-ativo]');
+    if (ed) {
+      const f = funcPorId(ed.dataset.edit);
+      $('#funcId').value = f.id; $('#funcNome').value = f.nome; $('#funcFuncao').value = f.funcao; $('#funcJornada').value = minParaHhmm(f.jornada_min); $('#funcPin').value = '';
+      $('#funcPin').placeholder = 'manter o atual'; $('#formFuncTitulo').textContent = 'Editar ' + f.nome; $('#btnSalvarFunc').textContent = 'Salvar alterações'; $('#btnCancelarFunc').hidden = false;
+      $('#funcNome').focus(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    if (at) {
+      const f = funcPorId(at.dataset.ativo);
+      try { await db.editarFuncionario(f.id, { ativo: !f.ativo }); await carregarTudo(); renderEquipe(); toast(f.ativo ? `${f.nome} desativado` : `${f.nome} reativado`); } catch (er) { toast(er.message, true); }
+    }
+  });
+  $('#btnRemoverExemplos').addEventListener('click', async () => {
+    if (!confirm('Remover os funcionários de exemplo e todas as marcações deles?')) return;
+    try { const n = await db.removerExemplos(); await carregarTudo(); renderEquipe(); toast(`${n} exemplo${n === 1 ? '' : 's'} removido${n === 1 ? '' : 's'}`); } catch (er) { toast(er.message, true); }
+  });
+
+  // login (só no modo nuvem)
+  $('#formLogin').addEventListener('submit', async (e) => {
+    e.preventDefault(); $('#loginErro').textContent = '';
+    try { await db.entrar($('#loginEmail').value.trim(), $('#loginSenha').value); await aposLogin(); } catch (er) { $('#loginErro').textContent = traduzErro(er.message); }
+  });
+  $('#btnCriarAcesso').addEventListener('click', async () => {
+    $('#loginErro').textContent = '';
+    const email = $('#loginEmail').value.trim(), senha = $('#loginSenha').value;
+    if (!email || senha.length < 6) { $('#loginErro').textContent = 'Preencha o e-mail e uma senha de pelo menos 6 caracteres'; return; }
+    try { await db.criarAcesso(email, senha); await aposLogin(); } catch (er) { $('#loginErro').textContent = traduzErro(er.message); }
+  });
+  $('#btnSair').addEventListener('click', async () => { await db.sair(); gestor = false; showModule('terminal'); toast('Você saiu do painel do gerente'); });
+}
+
+async function aposLogin() {
+  gestor = await db.gestorLogado();
+  if (!gestor) { await db.sair(); $('#loginErro').textContent = 'Esta conta não é a do gerente. Peça ao gerente para entrar.'; return; }
+  await carregarTudo();
+  if (!S.funcs.length && db.modo === 'nuvem') await semearNuvem();
+  showModule(window.__destinoLogin || 'hoje');
+}
+async function semearNuvem() {
+  for (const e of EXEMPLOS) await db.criarFuncionario({ nome: e.nome, funcao: e.funcao, jornada_min: e.jornada_min, pin: '1234', exemplo: true });
+  await carregarTudo();
+  const ordenados = EXEMPLOS.map((e) => S.funcs.find((f) => f.nome === e.nome));
+  await db.inserirMarcacoes(gerarMarcacoesExemplo(ordenados));
+  await carregarTudo();
+  toast('Coloquei 5 funcionários de exemplo (PIN 1234) para você ver o sistema funcionando');
+}
+
+// contrato das obras: apresentação
+window.build = () => document.querySelectorAll('.modulo.ativo .kpi, .modulo.ativo .pessoa, .modulo.ativo .cartao').forEach((el, i) => { el.style.animation = `entra .5s ${i * 0.09}s both cubic-bezier(.2,.7,.2,1)`; });
+window.focusOn = (sel) => { const el = document.querySelector(sel); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.style.outline = '2px solid var(--coral)'; el.style.transform = 'scale(1.03)'; setTimeout(() => { el.style.outline = ''; el.style.transform = ''; }, 2200); } };
+window.interact = async () => { await showModule('terminal'); const b = document.querySelector('.pessoa'); if (b) abrirPin(b); };
+
+// ═════════════════════ partida ═════════════════════
+(async function partida() {
+  tic(); setInterval(tic, 1000);
+  try {
+    db = cfg.supabaseUrl && cfg.supabaseAnonKey ? await criarBancoNuvem(cfg.supabaseUrl, cfg.supabaseAnonKey) : criarBancoLocal();
+  } catch (e) { toast('Sem conexão com o banco na nuvem: ' + e.message, true); db = criarBancoLocal(); }
+  await db.iniciar();
+  $('#selo').textContent = db.modo === 'nuvem' ? '● na nuvem' : 'demonstração';
+  $('#selo').className = 'selo ' + db.modo;
+  $('#avisoDemo').hidden = db.modo !== 'demo';
+  ligarEventos();
+  const pedido = new URLSearchParams(location.search).get('modulo') || location.hash.slice(1);
+  await showModule(['terminal', ...PROTEGIDOS].includes(pedido) ? pedido : 'terminal');
+  setInterval(() => { if (moduloAtual === 'terminal' && !document.querySelector('.veu.aberto')) renderTerminal(); else if (moduloAtual === 'hoje') renderHoje(); }, 60000);
+})();
+</script>
+</body>
+</html>
