@@ -13,7 +13,7 @@
 <style>
 :root{
   --fundo:#0b1416; --painel:#111d20; --painel2:#16262a; --linha:#22363b;
-  --texto:#ece6da; --suave:#9fb2b3; --apagado:#6b8285;
+  --texto:#ece6da; --suave:#9fb2b3; --apagado:#7d9598;
   --coral:#ff7a59; --coral2:#ffb199; --areia:#e8d9b8; --mar:#46d1bd; --alerta:#ffcc4d; --erro:#ff5d6c;
   --r1:6px; --r2:14px; --r3:22px;
   --display:'Unbounded',Georgia,serif; --corpo:'Manrope','Segoe UI',sans-serif; --mono:'JetBrains Mono',Consolas,monospace;
@@ -66,6 +66,7 @@ h2{font-family:var(--display);font-weight:700;font-size:16px;margin:0 0 14px;let
 .btn.sec{background:transparent;border:1px solid var(--linha);color:var(--texto)}
 .btn.peq{padding:6px 12px;font-size:13px}
 .btn.perigo{background:transparent;border:1px solid rgba(255,93,108,.5);color:var(--erro)}
+label.campo[hidden]{display:none}
 label.campo{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--suave);font-weight:600;letter-spacing:.02em}
 .campo input,.campo select,.campo textarea{background:#0c1719;border:1px solid var(--linha);border-radius:10px;padding:10px 12px;color:var(--texto);font-size:15px;min-width:0}
 .campo input:focus,.campo select:focus,.campo textarea:focus{outline:2px solid var(--coral);outline-offset:1px}
@@ -185,6 +186,7 @@ tr.total td{background:#0d191b;font-weight:700;border-top:2px solid var(--linha)
     <button data-mod="terminal" class="ativa">Bater ponto</button>
     <button data-mod="hoje">Hoje</button>
     <button data-mod="espelho">Espelho de ponto</button>
+    <button data-mod="escala">Escala</button>
     <button data-mod="banco">Banco de horas</button>
     <button data-mod="equipe">Equipe</button>
   </nav>
@@ -255,6 +257,14 @@ tr.total td{background:#0d191b;font-weight:700;border-top:2px solid var(--linha)
     <p class="legal">Regras aplicadas: tolerância de 10 min por dia (CLT art. 58 §1º); extra = o que passa da jornada do dia e vai para o banco; débito = o que falta; noturno = trabalho entre 22h e 5h (adicional de 20%, hora noturna de 52min30s — art. 73). Alertas: jornada acima de 10h (art. 59), intervalo menor que 1h em turno acima de 6h (art. 71) e descanso menor que 11h entre turnos (art. 66). Marcações com borda tracejada foram lançadas à mão pelo gerente.</p>
   </section>
 
+  <!-- ESCALA -->
+  <section class="modulo" id="mod-escala">
+    <h1 class="titulo">Escala <em>de trabalho</em></h1>
+    <p class="sub">Próximos 14 dias. Quem está na escala 12x36 trabalha 12 horas e folga 36: dia sim, dia não. Para mudar, edite o funcionário na aba Equipe.</p>
+    <div class="tabela-wrap"><table id="escalaTabela"></table></div>
+    <p class="legal">Escala 12x36 por acordo individual escrito ou convenção coletiva (CLT art. 59-A): a remuneração mensal já paga os descansos e feriados, e o intervalo para repouso e alimentação deve ser dado ou indenizado. Aqui o extra só conta acima de 12h no dia, e o alerta de excesso dispara acima de 14h.</p>
+  </section>
+
   <!-- BANCO -->
   <section class="modulo" id="mod-banco">
     <h1 class="titulo">Banco de <em>horas</em></h1>
@@ -278,12 +288,14 @@ tr.total td{background:#0d191b;font-weight:700;border-top:2px solid var(--linha)
       <div class="linha-form">
         <label class="campo" style="flex:2 1 220px">Nome completo<input id="funcNome" required maxlength="80" placeholder="Ex.: Ana Beatriz Lopes"></label>
         <label class="campo">Função<input id="funcFuncao" maxlength="40" placeholder="Ex.: Garçonete"></label>
+        <label class="campo" style="flex:0 1 190px">Escala<select id="funcEscala"><option value="padrao">Comum (6x1, 5x2…)</option><option value="12x36">12x36 (12h de trabalho, 36h de descanso)</option></select></label>
+        <label class="campo" id="funcInicioWrap" style="flex:0 1 190px" hidden>Primeiro dia de trabalho<input id="funcInicio" type="date"></label>
         <label class="campo" style="flex:0 1 150px">Jornada por dia<input id="funcJornada" type="time" value="07:20" required></label>
         <label class="campo" style="flex:0 1 140px">PIN<input id="funcPin" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" placeholder="4 a 6 números"></label>
         <button class="btn prim" type="submit" id="btnSalvarFunc">Adicionar funcionário</button>
         <button class="btn sec" type="button" id="btnCancelarFunc" hidden>Cancelar</button>
       </div>
-      <p class="legal" style="margin-top:10px">Jornada: 7h20 por dia = escala 6x1 com 44h semanais; 8h = 5x2 com sábado livre. Na edição, deixe o PIN em branco para manter o atual.</p>
+      <p class="legal" style="margin-top:10px">Jornada: 7h20 por dia = escala 6x1 com 44h semanais; 8h = 5x2 com sábado livre. Na escala 12x36 a jornada fica em 12h e o dia informado é um dia de trabalho; os dias de folga alternam a partir dele. Na edição, deixe o PIN em branco para manter o atual.</p>
     </form>
     <div class="tabela-wrap"><table id="equipeTabela"></table></div>
     <div style="margin-top:14px"><button class="btn perigo peq" id="btnRemoverExemplos">Remover funcionários de exemplo</button></div>
@@ -422,6 +434,13 @@ function montarTurnos(marcs) {
 }
 
 /** Espelho de um funcionário num intervalo de dias [ini, fim] (strings AAAA-MM-DD). */
+/** Escala 12x36: trabalha em dias alternados a partir do primeiro dia de trabalho cadastrado. */
+function is1236(f) { return f && f.escala === '12x36' && !!f.escala_inicio; }
+function diaEscalado(f, dia) {
+  if (!is1236(f)) return null; // null = escala comum, sem dia fixo
+  const n = Math.round((Date.parse(dia + 'T12:00:00Z') - Date.parse(f.escala_inicio + 'T12:00:00Z')) / 86400e3);
+  return n % 2 === 0;
+}
 function espelho(func, marcsFunc, ajustesFunc, ini, fim) {
   const { turnos, problemas, emTurno } = montarTurnos(marcsFunc);
   const porDia = new Map();
@@ -442,14 +461,17 @@ function espelho(func, marcsFunc, ajustesFunc, ini, fim) {
     }
     const alertas = [];
     for (const t of ts) {
-      if (t.trab > 600) alertas.push({ txt: 'passou de 10h', grave: true });
+      if (is1236(func) ? t.trab > 840 : t.trab > 600) alertas.push({ txt: is1236(func) ? 'passou de 14h' : 'passou de 10h', grave: true });
       if (t.trab > 360 && t.intervalo < 60) alertas.push({ txt: t.intervalo ? `intervalo ${Math.round(t.intervalo)}min` : 'sem intervalo' });
-      if (t.descansoAntes != null && t.descansoAntes < 660) alertas.push({ txt: `descanso ${fmtMin(t.descansoAntes)}` });
+      if (t.descansoAntes != null && t.descansoAntes < (is1236(func) ? 2070 : 660)) alertas.push({ txt: `descanso ${fmtMin(t.descansoAntes)}` });
     }
+    const esc = diaEscalado(func, d);
+    if (esc === false && ts.length) alertas.push({ txt: 'trabalhou na folga da escala', grave: true });
+    if (esc === true && !ts.length && d < hojeStr() && !(emTurno && diaLocal(emTurno.momento) === d)) alertas.push({ txt: 'faltou no dia da escala', grave: true });
     for (const p of problemas) if (p.dia === d) alertas.push({ txt: p.txt, grave: true });
     if (emTurno && diaLocal(emTurno.momento) === d) alertas.push({ txt: 'em turno agora', info: true });
     tot.trab += trab; tot.extra += extra; tot.debito += debito; tot.noturno += noturno; tot.saldo += saldo; tot.alertas += alertas.filter((a) => !a.info).length;
-    dias.push({ dia: d, turnos: ts, marcs: marcsDia.sort((a, b) => new Date(a.momento) - new Date(b.momento)), trab, noturno, extra, debito, saldo, alertas });
+    dias.push({ dia: d, escalado: esc, turnos: ts, marcs: marcsDia.sort((a, b) => new Date(a.momento) - new Date(b.momento)), trab, noturno, extra, debito, saldo, alertas });
   }
   const ajustes = ajustesFunc.filter((a) => a.data >= ini && a.data <= fim);
   tot.ajustes = ajustes.reduce((a, b) => a + b.minutos, 0);
@@ -479,7 +501,9 @@ const EXEMPLOS = [
   { nome: 'Thiago Albuquerque', funcao: 'Cozinheiro', jornada_min: 440, turno: ['10:30', '19:00'], intervalo: ['15:00', '16:00'], folga: 3, extraNoite: 8 },
   { nome: 'Camila Teixeira', funcao: 'Hostess', jornada_min: 345, turno: ['18:00', '00:00'], intervalo: ['21:00', '21:15'], folga: 1, extraNoite: 0 },
   { nome: 'Márcio Nogueira', funcao: 'Gerente de salão', jornada_min: 440, turno: ['15:00', '00:30'], intervalo: ['19:00', '20:00'], folga: 2, extraNoite: 35 },
+  { nome: 'Sérgio Barbosa', funcao: 'Cozinheiro (12x36)', jornada_min: 720, escala: '12x36', turno: ['07:00', '20:00'], intervalo: ['12:30', '13:30'], extraNoite: 0 },
 ];
+function inicioExemplo1236() { return proxDiaN(hojeStr(), -24); }
 function gerarMarcacoesExemplo(funcs) {
   const out = []; let semente = 7;
   const rnd = () => ((semente = (semente * 9301 + 49297) % 233280) / 233280);
@@ -488,7 +512,7 @@ function gerarMarcacoesExemplo(funcs) {
     const d = new Date(hoje + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - k); const dia = d.toISOString().slice(0, 10);
     const dow = d.getUTCDay();
     funcs.forEach((f, i) => {
-      const ex = EXEMPLOS[i]; if (!ex || dow === ex.folga) return;
+      const ex = EXEMPLOS[i]; if (!ex) return; if (ex.escala) { if (diaEscalado({ escala: ex.escala, escala_inicio: inicioExemplo1236() }, dia) === false) return; } else if (dow === ex.folga) return;
       const varia = () => Math.round((rnd() - 0.45) * 14);
       const ini = deLocal(dia, ex.turno[0]); ini.setMinutes(ini.getMinutes() + varia());
       let fim = deLocal(dia, ex.turno[1]); if (fim <= deLocal(dia, ex.turno[0])) fim = new Date(fim.getTime() + 86400e3);
@@ -520,7 +544,7 @@ function criarBancoLocal() {
       if (!st) {
         st = { funcionarios: [], marcacoes: [], ajustes: [] };
         const h = await sha256('1234');
-        for (const e of EXEMPLOS) st.funcionarios.push({ id: uid(), nome: e.nome, funcao: e.funcao, jornada_min: e.jornada_min, pin_hash: h, ativo: true, exemplo: true });
+        for (const e of EXEMPLOS) st.funcionarios.push({ id: uid(), nome: e.nome, funcao: e.funcao, jornada_min: e.jornada_min, escala: e.escala || 'padrao', escala_inicio: e.escala ? inicioExemplo1236() : null, pin_hash: h, ativo: true, exemplo: true });
         st.marcacoes = gerarMarcacoesExemplo(st.funcionarios).map((m) => ({ id: uid(), ...m }));
         const raf = st.funcionarios[0];
         st.ajustes.push({ id: uid(), funcionario_id: raf.id, data: proxDiaN(hojeStr(), -9), minutos: -440, motivo: 'Folga compensada' });
@@ -545,8 +569,8 @@ function criarBancoLocal() {
       return { tipo, momento, nome: f.nome };
     },
     async funcionarios() { return st.funcionarios.map(({ pin_hash, ...f }) => f); },
-    async criarFuncionario({ nome, funcao, jornada_min, pin }) {
-      st.funcionarios.push({ id: uid(), nome: nome.trim(), funcao: (funcao || '').trim(), jornada_min, pin_hash: await sha256(pin), ativo: true, exemplo: false }); salvar();
+    async criarFuncionario({ nome, funcao, jornada_min, pin, escala = 'padrao', escala_inicio = null }) {
+      st.funcionarios.push({ id: uid(), nome: nome.trim(), funcao: (funcao || '').trim(), jornada_min, escala, escala_inicio, pin_hash: await sha256(pin), ativo: true, exemplo: false }); salvar();
     },
     async editarFuncionario(id, campos, pin) {
       const f = st.funcionarios.find((x) => x.id === id); Object.assign(f, campos);
@@ -596,9 +620,9 @@ async function criarBancoNuvem(url, chave) {
     },
     async equipeTerminal() { return ok(await sb.rpc('equipe_terminal')); },
     async baterPonto(id, pin) { const r = ok(await sb.rpc('bater_ponto', { p_funcionario: id, p_pin: pin })); return r[0]; },
-    async funcionarios() { return ok(await sb.from('funcionarios').select('id,nome,funcao,jornada_min,ativo,exemplo').order('nome')); },
-    async criarFuncionario({ nome, funcao, jornada_min, pin, exemplo = false }) {
-      return ok(await sb.rpc('criar_funcionario', { p_nome: nome, p_funcao: funcao || '', p_jornada: jornada_min, p_pin: pin, p_exemplo: exemplo }));
+    async funcionarios() { return ok(await sb.from('funcionarios').select('id,nome,funcao,jornada_min,escala,escala_inicio,ativo,exemplo').order('nome')); },
+    async criarFuncionario({ nome, funcao, jornada_min, pin, exemplo = false, escala = 'padrao', escala_inicio = null }) {
+      return ok(await sb.rpc('criar_funcionario', { p_nome: nome, p_funcao: funcao || '', p_jornada: jornada_min, p_pin: pin, p_exemplo: exemplo, p_escala: escala, p_escala_inicio: escala_inicio }));
     },
     async editarFuncionario(id, campos, pin) {
       ok(await sb.from('funcionarios').update(campos).eq('id', id));
@@ -629,7 +653,7 @@ function traduzErro(m) {
 const cfg = window.PONTO_CONFIG || {};
 let db, gestor = false;
 const S = { funcs: [], marcs: [], ajustes: [] };
-const PROTEGIDOS = ['hoje', 'espelho', 'banco', 'equipe'];
+const PROTEGIDOS = ['hoje', 'espelho', 'escala', 'banco', 'equipe'];
 let moduloAtual = 'terminal';
 
 async function carregarTudo() {
@@ -646,7 +670,7 @@ async function showModule(nome) {
   }
   if (PROTEGIDOS.includes(nome)) await carregarTudo();
   mostrar(nome); marcarAba(nome);
-  ({ terminal: renderTerminal, hoje: renderHoje, espelho: renderEspelho, banco: renderBanco, equipe: renderEquipe })[nome]?.();
+  ({ terminal: renderTerminal, hoje: renderHoje, espelho: renderEspelho, escala: renderEscala, banco: renderBanco, equipe: renderEquipe })[nome]?.();
 }
 window.showModule = showModule;
 function mostrar(nome) {
@@ -812,19 +836,31 @@ function renderBanco() {
   $('#ajustesLista').innerHTML = aj.length ? aj.map((a) => `<div class="item"><span class="num" style="width:60px">${dataBR(a.data)}</span><div class="cresce"><b>${esc(funcPorId(a.funcionario_id)?.nome || '—')}</b><br><span style="color:var(--suave);font-size:13px">${esc(a.motivo)}</span></div><span class="num ${a.minutos < 0 ? 'neg' : 'pos'}">${fmtMin(a.minutos, true)}</span><button class="btn perigo peq" data-del-aj="${a.id}">Excluir</button></div>`).join('') : '<p class="vazio">Nenhum lançamento ainda.</p>';
 }
 
+// ── escala ──
+function renderEscala() {
+  const hoje = hojeStr(), dias = Array.from({ length: 14 }, (_, i) => proxDiaN(hoje, i));
+  const SEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  const cab = dias.map((d) => { const dt = new Date(d + 'T12:00:00Z'); return `<th class="n">${SEM[dt.getUTCDay()]}<br>${d.slice(8)}/${d.slice(5, 7)}${d === hoje ? '<br><span class="dentro">hoje</span>' : ''}</th>`; }).join('');
+  const lista = S.funcs.filter((f) => f.ativo).sort((a, b) => a.nome.localeCompare(b.nome));
+  $('#escalaTabela').innerHTML = `<thead><tr><th>Funcionário</th>${cab}</tr></thead><tbody>` + (lista.length ? lista.map((f) => {
+    const cel = dias.map((d) => { const e = diaEscalado(f, d); return e === null ? '<td class="n">—</td>' : e ? '<td class="n"><span class="dentro">12h</span></td>' : '<td class="n"><span class="fora">folga</span></td>'; }).join('');
+    return `<tr><td><b>${esc(f.nome)}</b><br><small>${is1236(f) ? 'Escala 12x36' : 'Escala comum'}</small></td>${cel}</tr>`;
+  }).join('') : '<tr><td colspan="15" class="vazio">Nenhum funcionário ainda.</td></tr>') + '</tbody>';
+}
+
 // ── equipe ──
 function renderEquipe() {
-  $('#equipeTabela').innerHTML = `<thead><tr><th>Nome</th><th>Função</th><th class="n">Jornada/dia</th><th class="n">Saldo do banco</th><th>Situação</th><th></th></tr></thead><tbody>` +
+  $('#equipeTabela').innerHTML = `<thead><tr><th>Nome</th><th>Função</th><th>Escala</th><th class="n">Jornada/dia</th><th class="n">Saldo do banco</th><th>Situação</th><th></th></tr></thead><tbody>` +
     (S.funcs.length ? S.funcs.slice().sort((a, b) => a.nome.localeCompare(b.nome)).map((f) => {
       const b = saldoBanco(f, marcsDe(f.id), ajustesDe(f.id));
-      return `<tr><td><b>${esc(f.nome)}</b>${f.exemplo ? '<span class="tag-ex">exemplo</span>' : ''}</td><td>${esc(f.funcao)}</td><td class="n">${fmtMin(f.jornada_min)}</td>
+      return `<tr><td><b>${esc(f.nome)}</b>${f.exemplo ? '<span class="tag-ex">exemplo</span>' : ''}</td><td>${esc(f.funcao)}</td><td>${is1236(f) ? '12x36' : 'Comum'}</td><td class="n">${fmtMin(f.jornada_min)}</td>
       <td class="n ${b.saldo < 0 ? 'neg' : 'pos'}">${fmtMin(b.saldo, true)}</td><td>${f.ativo ? '<span class="dentro">ativo</span>' : '<span class="fora">inativo</span>'}</td>
       <td style="white-space:nowrap"><button class="btn sec peq" data-edit="${f.id}">Editar</button> <button class="btn sec peq" data-ativo="${f.id}">${f.ativo ? 'Desativar' : 'Reativar'}</button></td></tr>`;
-    }).join('') : '<tr><td colspan="6" class="vazio">Nenhum funcionário ainda: cadastre o primeiro acima.</td></tr>') + '</tbody>';
+    }).join('') : '<tr><td colspan="7" class="vazio">Nenhum funcionário ainda: cadastre o primeiro acima.</td></tr>') + '</tbody>';
   $('#btnRemoverExemplos').hidden = !S.funcs.some((f) => f.exemplo);
 }
 function limparFormFunc() {
-  $('#formFunc').reset(); $('#funcId').value = ''; $('#funcJornada').value = '07:20';
+  $('#formFunc').reset(); $('#funcId').value = ''; $('#funcJornada').value = '07:20'; $('#funcInicioWrap').hidden = true;
   $('#formFuncTitulo').textContent = 'Novo funcionário'; $('#btnSalvarFunc').textContent = 'Adicionar funcionário'; $('#btnCancelarFunc').hidden = true;
   $('#funcPin').placeholder = '4 a 6 números';
 }
@@ -907,19 +943,26 @@ function ligarEventos() {
     const jornada_min = hhmmParaMin($('#funcJornada').value), pin = $('#funcPin').value.trim();
     if (nome.length < 2) return toast('Informe o nome', true);
     if (jornada_min < 60 || jornada_min > 720) return toast('Jornada entre 1h e 12h por dia', true);
+    const escala = $('#funcEscala').value, escala_inicio = escala === '12x36' ? ($('#funcInicio').value || null) : null;
+    if (escala === '12x36' && !escala_inicio) return toast('Informe o primeiro dia de trabalho na escala 12x36', true);
     if ((!id || pin) && !/^[0-9]{4,6}$/.test(pin)) return toast('O PIN precisa ter de 4 a 6 números', true);
     try {
-      if (id) await db.editarFuncionario(id, { nome, funcao, jornada_min }, pin || null);
-      else await db.criarFuncionario({ nome, funcao, jornada_min, pin });
+      if (id) await db.editarFuncionario(id, { nome, funcao, jornada_min, escala, escala_inicio }, pin || null);
+      else await db.criarFuncionario({ nome, funcao, jornada_min, pin, escala, escala_inicio });
       await carregarTudo(); limparFormFunc(); renderEquipe(); toast(id ? 'Cadastro atualizado' : `${nome.split(' ')[0]} entrou na equipe`);
     } catch (er) { toast(er.message, true); }
   });
   $('#btnCancelarFunc').addEventListener('click', limparFormFunc);
+  $('#funcEscala').addEventListener('change', () => {
+    const is = $('#funcEscala').value === '12x36'; $('#funcInicioWrap').hidden = !is;
+    if (is) { $('#funcJornada').value = '12:00'; if (!$('#funcInicio').value) $('#funcInicio').value = hojeStr(); }
+  });
   $('#equipeTabela').addEventListener('click', async (e) => {
     const ed = e.target.closest('[data-edit]'), at = e.target.closest('[data-ativo]');
     if (ed) {
       const f = funcPorId(ed.dataset.edit);
       $('#funcId').value = f.id; $('#funcNome').value = f.nome; $('#funcFuncao').value = f.funcao; $('#funcJornada').value = minParaHhmm(f.jornada_min); $('#funcPin').value = '';
+      $('#funcEscala').value = is1236(f) ? '12x36' : 'padrao'; $('#funcInicio').value = f.escala_inicio || ''; $('#funcInicioWrap').hidden = !is1236(f);
       $('#funcPin').placeholder = 'manter o atual'; $('#formFuncTitulo').textContent = 'Editar ' + f.nome; $('#btnSalvarFunc').textContent = 'Salvar alterações'; $('#btnCancelarFunc').hidden = false;
       $('#funcNome').focus(); window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -955,7 +998,7 @@ async function aposLogin() {
   showModule(window.__destinoLogin || 'hoje');
 }
 async function semearNuvem() {
-  for (const e of EXEMPLOS) await db.criarFuncionario({ nome: e.nome, funcao: e.funcao, jornada_min: e.jornada_min, pin: '1234', exemplo: true });
+  for (const e of EXEMPLOS) await db.criarFuncionario({ nome: e.nome, funcao: e.funcao, jornada_min: e.jornada_min, pin: '1234', exemplo: true, escala: e.escala || 'padrao', escala_inicio: e.escala ? inicioExemplo1236() : null });
   await carregarTudo();
   const ordenados = EXEMPLOS.map((e) => S.funcs.find((f) => f.nome === e.nome));
   await db.inserirMarcacoes(gerarMarcacoesExemplo(ordenados));
